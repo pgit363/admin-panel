@@ -101,8 +101,8 @@ const UserRoleRequests = () => {
   const handleReject = async () => {
     setActionLoading(true);
     try {
-      const payload = { request_id: rejectModal.id };
-      if (adminNote.trim()) payload.admin_note = adminNote.trim();
+      // the backend takes `id`, and the note is required — it is what the user is shown
+      const payload = { id: rejectModal.id, admin_note: adminNote.trim() };
       const data = await apiService('POST', 'rejectRoleRequest', payload);
       if (!data.success) { showError(parseApiMessage(data.message)); return; }
       showSuccess(data.message || 'Role request rejected.');
@@ -232,7 +232,7 @@ const UserRoleRequests = () => {
       <CModal visible={rejectModal.visible} onClose={() => setRejectModal({ visible: false, id: null })}>
         <CModalHeader><CModalTitle>Reject Role Request</CModalTitle></CModalHeader>
         <CModalBody>
-          <CFormLabel>Admin Note <span className="text-body-secondary" style={{ fontSize: 12 }}>(optional — shown to user)</span></CFormLabel>
+          <CFormLabel>Reason <span className="text-body-secondary" style={{ fontSize: 12 }}>(required — shown to the user)</span></CFormLabel>
           <CFormTextarea
             rows={3}
             placeholder="Reason for rejection..."
@@ -242,7 +242,7 @@ const UserRoleRequests = () => {
         </CModalBody>
         <CModalFooter>
           <CButton color="secondary" onClick={() => setRejectModal({ visible: false, id: null })}>Cancel</CButton>
-          <CButton color="danger" onClick={handleReject} disabled={actionLoading}>
+          <CButton color="danger" onClick={handleReject} disabled={actionLoading || !adminNote.trim()}>
             {actionLoading ? <CSpinner size="sm" /> : <><CIcon icon={cilXCircle} className="me-1" />Reject</>}
           </CButton>
         </CModalFooter>

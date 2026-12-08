@@ -15,6 +15,7 @@ import { ATTR_TYPES, RESERVED_KEYS, isSnakeCase } from './attributeSchema';
 const selectStyle = { color: '#212631', backgroundColor: '#fff' };
 const needsOptions = (t) => t === 'enum' || t === 'multi';
 const needsBounds = (t) => ['int', 'decimal', 'string', 'text'].includes(t);
+const isList = (t) => t === 'list';
 
 // A field-builder that edits an array of field rows and mirrors them to the
 // parent as the attribute_schema object. The app renders its whole Add-Product
@@ -32,19 +33,27 @@ export const schemaToFields = (schema) => {
     min: def.min ?? '',
     max: def.max ?? '',
     options: Array.isArray(def.options) ? def.options.join(', ') : '',
+    max_items: def.max_items ?? '',
   }));
 };
 
 export const fieldsToSchema = (fields) => {
   const schema = {};
-  fields.forEach((f) => {
+  fields.forEach((f, idx) => {
     if (!f.key) return;
-    const def = { type: f.type, label: f.label };
+    // MySQL's JSON column re-sorts object keys, so the field order is saved explicitly
+    // and the backend reads the schema back in this order.
+    const def = { type: f.type, label: f.label, order: idx + 1 };
     if (f.mr_label) def.mr_label = f.mr_label;
     if (f.required) def.required = true;
     if (needsBounds(f.type)) {
       if (f.min !== '' && f.min != null) def.min = Number(f.min);
       if (f.max !== '' && f.max != null) def.max = Number(f.max);
+    }
+    if (isList(f.type)) {
+      // max = longest line, max_items = most lines
+      if (f.max !== '' && f.max != null) def.max = Number(f.max);
+      if (f.max_items !== '' && f.max_items != null) def.max_items = Number(f.max_items);
     }
     if (needsOptions(f.type)) {
       def.options = String(f.options).split(',').map((o) => o.trim()).filter(Boolean);
@@ -67,6 +76,9 @@ export const validateFields = (fields) => {
     seen.add(f.key);
     if (!f.label) errors.push(`${n}: label is required.`);
     if (needsOptions(f.type) && !String(f.options).trim()) errors.push(`${n}: "${f.type}" needs at least one option.`);
+    if (isList(f.type) && f.max_items !== '' && f.max_items != null && !(Number.isInteger(Number(f.max_items)) && Number(f.max_items) >= 1)) {
+      errors.push(`${n}: "Most lines" must be a whole number of at least 1.`);
+    }
   });
   return errors;
 };
@@ -74,7 +86,7 @@ export const validateFields = (fields) => {
 const AttributeSchemaBuilder = ({ fields, setFields }) => {
   const update = (idx, patch) => setFields(fields.map((f, i) => (i === idx ? { ...f, ...patch } : f)));
   const remove = (idx) => setFields(fields.filter((_, i) => i !== idx));
-  const add = () => setFields([...fields, { key: '', type: 'string', label: '', mr_label: '', required: false, min: '', max: '', options: '' }]);
+  const add = () => setFields([...fields, { key: '', type: 'string', label: '', mr_label: '', required: false, min: '', max: '', options: '', max_items: '' }]);
 
   return (
     <div>
@@ -127,6 +139,18 @@ const AttributeSchemaBuilder = ({ fields, setFields }) => {
                   <CCol md={3}>
                     <label style={{ fontSize: 11 }}>Max {f.type === 'string' || f.type === 'text' ? '(length)' : ''}</label>
                     <CFormInput size="sm" type="number" value={f.max} onChange={(e) => update(idx, { max: e.target.value })} />
+                  </CCol>
+                </>
+              )}
+              {isList(f.type) && (
+                <>
+                  <CCol md={3}>
+                    <label style={{ fontSize: 11 }}>Most lines</label>
+                    <CFormInput size="sm" type="number" value={f.max_items} onChange={(e) => update(idx, { max_items: e.target.value })} placeholder="30" />
+                  </CCol>
+                  <CCol md={3}>
+                    <label style={{ fontSize: 11 }}>Max length per line</label>
+                    <CFormInput size="sm" type="number" value={f.max} onChange={(e) => update(idx, { max: e.target.value })} placeholder="500" />
                   </CCol>
                 </>
               )}
