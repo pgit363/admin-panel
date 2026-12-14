@@ -404,7 +404,7 @@ const ProductModeration = () => {
                     {rows.map((r) => (
                       <div key={r.key} className="d-flex justify-content-between border-bottom py-1" style={{ fontSize: 13 }}>
                         <span className="text-body-secondary">{r.label}</span>
-                        <span>{r.value}</span>
+                        <span style={{ whiteSpace: 'pre-line' }}>{r.value}</span>
                       </div>
                     ))}
                   </div>

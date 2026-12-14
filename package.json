@@ -15,6 +15,7 @@
   "scripts": {
     "build": "vite build --mode production",
     "lint": "eslint \"src/**/*.js\"",
+    "test": "node --test",
     "serve": "vite preview",
     "dev": "vite",
     "dev:remote": "vite --mode dev",
