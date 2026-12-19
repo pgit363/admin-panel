@@ -51,6 +51,7 @@ const emptyForm = {
   latitude: '',
   longitude: '',
   pin_code: '',
+  phone: '',
   speciality: '{}',
   rules: '{}',
   social_media: '{}',
@@ -178,6 +179,7 @@ const Sites = () => {
       latitude: site.latitude ?? '',
       longitude: site.longitude ?? '',
       pin_code: site.pin_code ?? '',
+      phone: site.phone ?? '',
       speciality: site.speciality ?? '{}',
       rules: site.rules ?? '{}',
       social_media: site.social_media ?? '{}',
@@ -207,6 +209,10 @@ const Sites = () => {
     if (data.latitude) form.append('latitude', data.latitude);
     if (data.longitude) form.append('longitude', data.longitude);
     if (data.pin_code) form.append('pin_code', data.pin_code);
+    // Sent even when empty, so a number can be removed. For an MSRTC depot
+    // this is its official enquiry number: the app shows it on every route
+    // the depot runs.
+    form.append('phone', data.phone ?? '');
     if (data.speciality) form.append('speciality', data.speciality);
     if (data.rules) form.append('rules', data.rules);
     if (data.social_media) form.append('social_media', data.social_media);
@@ -351,6 +357,10 @@ const Sites = () => {
         <CCol md={4}>
           <CFormLabel>Pin Code</CFormLabel>
           <CFormInput name="pin_code" value={formData.pin_code} onChange={handleInputChange} />
+        </CCol>
+        <CCol md={4}>
+          <CFormLabel>Phone</CFormLabel>
+          <CFormInput name="phone" value={formData.phone} onChange={handleInputChange} />
         </CCol>
         <CCol md={4}>
           <CFormLabel>Speciality (JSON)</CFormLabel>
