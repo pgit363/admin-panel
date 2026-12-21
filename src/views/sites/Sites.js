@@ -307,7 +307,11 @@ const Sites = () => {
         </CCol>
         <CCol md={6}>
           <CFormLabel>Bus Stop Type</CFormLabel>
-          <CFormInput name="bus_stop_type" value={formData.bus_stop_type} onChange={handleInputChange} />
+          <CFormSelect name="bus_stop_type" value={formData.bus_stop_type ?? ''} onChange={handleInputChange}>
+            <option value="">Not a bus stop</option>
+            <option value="Stop">Stop</option>
+            <option value="Depo">Depot</option>
+          </CFormSelect>
         </CCol>
         <CCol md={12}>
           <CFormLabel>City / Parent Site</CFormLabel>
